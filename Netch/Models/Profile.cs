@@ -27,7 +27,8 @@ public class Profile
             TemporaryMode = new TemporaryModeData
             {
                 Remark = comp.i18NRemark,
-                SubModes = comp.SubModes.ToList()
+                SubModes = comp.SubModes.ToList(),
+                Options = RedirectorOptions.FromMode(comp)
             };
         }
     }

@@ -53,8 +53,8 @@ public partial class ProcessForm : BindingForm
         BindSyncGlobalCheckBox(ProxyDNSCheckBox, b => _mode.DNSProxy = b, _mode.DNSProxy, g.DNSProxy);
         BindSyncGlobalCheckBox(HandleICMPCheckBox, b => _mode.FilterICMP = b, _mode.FilterICMP, g.FilterICMP);
         BindTextBox<int>(ICMPDelayTextBox, s => s >= 0, s => _mode.ICMPDelay = s, _mode.ICMPDelay ?? 10);
-        BindCheckBox(HandleLoopbackCheckBox, b => _mode.FilterLoopback = b, _mode.FilterLoopback);
-        BindCheckBox(HandleLANCheckBox, b => _mode.FilterIntranet = b, _mode.FilterIntranet);
+        BindSyncGlobalCheckBox(HandleLoopbackCheckBox, b => _mode.FilterLoopback = b, _mode.FilterLoopback, g.FilterLoopback);
+        BindSyncGlobalCheckBox(HandleLANCheckBox, b => _mode.FilterIntranet = b, _mode.FilterIntranet, g.FilterIntranet);
         BindSyncGlobalCheckBox(HandleChildProcCheckBox, b => _mode.FilterParent = b, _mode.FilterParent, g.FilterParent);
 
         BindTextBox(BypassRuleRichTextBox, s => true, s => _mode.Bypass = s.GetLines().ToList(), string.Join(Constants.EOF, _mode.Bypass));
@@ -178,8 +178,8 @@ public partial class ProcessForm : BindingForm
             DNSProxy = ProxyDNSCheckBox.Value,
             FilterICMP = HandleICMPCheckBox.Value,
             ICMPDelay = int.TryParse(ICMPDelayTextBox.Text, out var icmpDelay) ? icmpDelay : 10,
-            FilterLoopback = HandleLoopbackCheckBox.Checked,
-            FilterIntranet = HandleLANCheckBox.Checked,
+            FilterLoopback = HandleLoopbackCheckBox.Value,
+            FilterIntranet = HandleLANCheckBox.Value,
             FilterParent = HandleChildProcCheckBox.Value,
             Bypass = BypassRuleRichTextBox.Text.GetLines().ToList(),
             Handle = HandleRuleRichTextBox.Text.GetLines().ToList()

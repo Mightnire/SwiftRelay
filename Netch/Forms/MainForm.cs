@@ -833,7 +833,8 @@ public partial class MainForm : Form
             Global.Settings.TemporaryMode = new TemporaryModeData
             {
                 Remark = comp.i18NRemark,
-                SubModes = comp.SubModes.ToList()
+                SubModes = comp.SubModes.ToList(),
+                Options = RedirectorOptions.FromMode(comp)
             };
             Global.Settings.ModeComboBoxSelectedIndex = -1;
         }
@@ -964,7 +965,8 @@ public partial class MainForm : Form
         }
 
         Hide();
-        using var form = new MultiModeForm(preselected, editingGroup);
+        var initialOptions = editingGroup ?? (ModeComboBox.SelectedItem is CompositeMode { IsTemporary: true } activeTemp ? activeTemp : null);
+        using var form = new MultiModeForm(preselected, editingGroup, initialOptions);
         var result = form.ShowDialog();
         Show();
 

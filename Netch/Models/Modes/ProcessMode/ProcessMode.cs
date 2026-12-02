@@ -16,6 +16,10 @@ public class Redirector : Mode
 
     public bool? FilterParent { get; set; }
 
+    public bool? FilterLoopback { get; set; }
+
+    public bool? FilterIntranet { get; set; }
+
     public int? ICMPDelay { get; set; }
 
     public bool? DNSProxy { get; set; }
@@ -25,10 +29,6 @@ public class Redirector : Mode
     public string? DNSHost { get; set; }
 
     #endregion
-
-    public bool FilterLoopback { get; set; } = false;
-
-    public bool FilterIntranet { get; set; } = true;
 
     public List<string> Bypass { get; set; } = new();
 

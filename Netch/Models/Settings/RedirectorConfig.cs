@@ -19,4 +19,8 @@ public class RedirectorConfig
     public int ICMPDelay { get; set; } = 10;
 
     public bool FilterICMP { get; set; } = false;
+
+    public bool FilterLoopback { get; set; } = false;
+
+    public bool FilterIntranet { get; set; } = true;
 }

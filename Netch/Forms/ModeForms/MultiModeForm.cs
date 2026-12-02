@@ -12,6 +12,7 @@ public class MultiModeForm : Form
     private readonly List<Redirector> _allProcessModes = new();
     private readonly HashSet<Redirector> _checkedModes = new();
     private readonly CompositeMode? _editingGroup;
+    private readonly Redirector _groupOptions = new();
     private bool _updatingCheckState;
     private bool _adjustingColumns;
     private int _sortColumn = 1;
@@ -25,6 +26,7 @@ public class MultiModeForm : Form
     private Button _btnInvert = null!;
     private Button _btnClear = null!;
     private Button _btnEditMode = null!;
+    private Button _btnGroupSettings = null!;
     private Label _lblCount = null!;
     private Label _lblRulesSummary = null!;
     private Button _btnSaveAsGroup = null!;
@@ -52,11 +54,16 @@ public class MultiModeForm : Form
         base.Dispose(disposing);
     }
 
-    public MultiModeForm(IEnumerable<Redirector>? preselected = null, CompositeMode? editingGroup = null)
+    public MultiModeForm(IEnumerable<Redirector>? preselected = null, CompositeMode? editingGroup = null, Redirector? initialGroupOptions = null)
     {
         _editingGroup = editingGroup is { IsTemporary: false } ? editingGroup : null;
+        var sourceOptions = initialGroupOptions ?? _editingGroup;
+        if (sourceOptions != null)
+            CompositeMode.CopyOptions(sourceOptions, _groupOptions);
+
         InitializeComponents();
         LoadModes(preselected);
+        UpdateGroupSettingsButtonText();
     }
 
     private void InitializeComponents()
@@ -347,6 +354,28 @@ public class MultiModeForm : Form
         rightButtonPanel.Controls.Add(_btnApply);
         rightButtonPanel.Controls.Add(_btnCancel);
 
+        var leftBottomPanel = new FlowLayoutPanel
+        {
+            Anchor = AnchorStyles.Left,
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            FlowDirection = FlowDirection.LeftToRight,
+            WrapContents = false,
+            Margin = Padding.Empty
+        };
+
+        _btnGroupSettings = new Button
+        {
+            Text = i18N.Translate("Group Settings..."),
+            AutoSize = true,
+            AutoSizeMode = AutoSizeMode.GrowAndShrink,
+            MinimumSize = new Size(105, 28),
+            Padding = new Padding(8, 0, 8, 0),
+            Margin = new Padding(0, 0, 12, 0),
+            FlatStyle = FlatStyle.System
+        };
+        _btnGroupSettings.Click += BtnGroupSettings_Click;
+
         _lblCount = new Label
         {
             Anchor = AnchorStyles.Left,
@@ -354,8 +383,11 @@ public class MultiModeForm : Form
             Font = new Font("Microsoft YaHei UI", 9F, FontStyle.Bold),
             ForeColor = Color.FromArgb(40, 40, 40),
             Text = i18N.Translate("Selected: 0 modes"),
-            Margin = Padding.Empty
+            Margin = new Padding(0, 5, 0, 0)
         };
+
+        leftBottomPanel.Controls.Add(_btnGroupSettings);
+        leftBottomPanel.Controls.Add(_lblCount);
 
         _lblRulesSummary = new Label
         {
@@ -366,7 +398,7 @@ public class MultiModeForm : Form
             Visible = false
         };
 
-        bottomPanel.Controls.Add(_lblCount, 0, 0);
+        bottomPanel.Controls.Add(leftBottomPanel, 0, 0);
         bottomPanel.Controls.Add(rightButtonPanel, 1, 0);
 
         Controls.Add(_splitContainer);
@@ -760,6 +792,21 @@ public class MultiModeForm : Form
         UpdateSelectionSummary();
     }
 
+    private void BtnGroupSettings_Click(object? sender, EventArgs e)
+    {
+        using var settingsForm = new ModeGroupSettingsForm(_groupOptions);
+        if (settingsForm.ShowDialog(this) == DialogResult.OK)
+            UpdateGroupSettingsButtonText();
+    }
+
+    private void UpdateGroupSettingsButtonText()
+    {
+        var hasOverrides = RedirectorOptions.FromMode(_groupOptions)?.HasAnyOverride() == true;
+        _btnGroupSettings.Text = hasOverrides
+            ? $"{i18N.Translate("Group Settings...")} *"
+            : i18N.Translate("Group Settings...");
+    }
+
     private void BtnApply_Click(object? sender, EventArgs e)
     {
         if (_checkedModes.Count == 0)
@@ -768,7 +815,8 @@ public class MultiModeForm : Form
             return;
         }
 
-        if (_checkedModes.Count == 1)
+        var hasOverrides = RedirectorOptions.FromMode(_groupOptions)?.HasAnyOverride() == true;
+        if (_checkedModes.Count == 1 && !hasOverrides)
         {
             ResultMode = _checkedModes.First();
         }
@@ -778,7 +826,7 @@ public class MultiModeForm : Form
             if (_checkedModes.Count > 2)
                 summaryName += $" (+{_checkedModes.Count - 2})";
 
-            ResultMode = CompositeMode.FromModes(_checkedModes, summaryName, isTemp: true);
+            ResultMode = CompositeMode.FromModes(_checkedModes, summaryName, isTemp: true, optionsTemplate: _groupOptions);
         }
 
         DialogResult = DialogResult.OK;
@@ -855,7 +903,7 @@ public class MultiModeForm : Form
 
         try
         {
-            ResultMode = CommitModeGroupSave(_checkedModes, groupName, filePath, _editingGroup, action);
+            ResultMode = CommitModeGroupSave(_checkedModes, groupName, filePath, _editingGroup, action, optionsTemplate: _groupOptions);
             DialogResult = DialogResult.OK;
             Close();
         }
@@ -872,13 +920,14 @@ public class MultiModeForm : Form
         string filePath,
         CompositeMode? editingGroup,
         ModeGroupSaveAction action,
-        bool refreshUI = true)
+        bool refreshUI = true,
+        Redirector? optionsTemplate = null)
     {
         var groupDir = Path.GetDirectoryName(filePath);
         if (!string.IsNullOrEmpty(groupDir) && !Directory.Exists(groupDir))
             Directory.CreateDirectory(groupDir);
 
-        var composite = CompositeMode.FromModes(checkedModes, groupName, isTemp: false);
+        var composite = CompositeMode.FromModes(checkedModes, groupName, isTemp: false, optionsTemplate: optionsTemplate);
         composite.FullName = filePath;
         composite.WriteFile();
 

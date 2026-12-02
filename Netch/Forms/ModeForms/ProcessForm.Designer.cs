@@ -63,8 +63,8 @@ namespace Netch.Forms.ModeForms
             this.HandleProcDNSCheckBox = new Netch.Forms.SyncGlobalCheckBox();
             this.ScopeGroupBox = new System.Windows.Forms.GroupBox();
             this.HandleChildProcCheckBox = new Netch.Forms.SyncGlobalCheckBox();
-            this.HandleLoopbackCheckBox = new System.Windows.Forms.CheckBox();
-            this.HandleLANCheckBox = new System.Windows.Forms.CheckBox();
+            this.HandleLoopbackCheckBox = new Netch.Forms.SyncGlobalCheckBox();
+            this.HandleLANCheckBox = new Netch.Forms.SyncGlobalCheckBox();
             this.HandleGroupBox = new System.Windows.Forms.GroupBox();
             this.HandleSelectButton = new System.Windows.Forms.Button();
             this.HandleScanButton = new System.Windows.Forms.Button();
@@ -426,20 +426,24 @@ namespace Netch.Forms.ModeForms
             // 
             // HandleLoopbackCheckBox
             // 
+            this.HandleLoopbackCheckBox.AutoCheck = false;
             this.HandleLoopbackCheckBox.AutoSize = true;
             this.HandleLoopbackCheckBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.HandleLoopbackCheckBox.Name = "HandleLoopbackCheckBox";
             this.HandleLoopbackCheckBox.TabIndex = 1;
             this.HandleLoopbackCheckBox.Text = "Handle local loopback";
+            this.HandleLoopbackCheckBox.ThreeState = true;
             this.HandleLoopbackCheckBox.UseVisualStyleBackColor = true;
             // 
             // HandleLANCheckBox
             // 
+            this.HandleLANCheckBox.AutoCheck = false;
             this.HandleLANCheckBox.AutoSize = true;
             this.HandleLANCheckBox.Margin = new System.Windows.Forms.Padding(4, 4, 4, 4);
             this.HandleLANCheckBox.Name = "HandleLANCheckBox";
             this.HandleLANCheckBox.TabIndex = 2;
             this.HandleLANCheckBox.Text = "Handle LAN";
+            this.HandleLANCheckBox.ThreeState = true;
             this.HandleLANCheckBox.UseVisualStyleBackColor = true;
             // 
             // rulesLayout
@@ -769,8 +773,8 @@ namespace Netch.Forms.ModeForms
 
         private System.Windows.Forms.GroupBox ScopeGroupBox;
         private SyncGlobalCheckBox HandleChildProcCheckBox;
-        private System.Windows.Forms.CheckBox HandleLoopbackCheckBox;
-        private System.Windows.Forms.CheckBox HandleLANCheckBox;
+        private SyncGlobalCheckBox HandleLoopbackCheckBox;
+        private SyncGlobalCheckBox HandleLANCheckBox;
 
         private System.Windows.Forms.GroupBox HandleGroupBox;
         private System.Windows.Forms.Button HandleSelectButton;

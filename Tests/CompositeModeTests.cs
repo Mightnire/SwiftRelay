@@ -44,10 +44,28 @@ public class CompositeModeTests
         CollectionAssert.Contains(composite.Bypass, "^common_updater\\.exe$");
         CollectionAssert.Contains(composite.Bypass, "^b_crashpad\\.exe$");
 
-        // Protocol flag union
-        Assert.IsTrue(composite.FilterTCP);
-        Assert.IsTrue(composite.FilterUDP);
+        // Default group options follow global settings (null) instead of inheriting submode flags
+        Assert.IsNull(composite.FilterTCP);
+        Assert.IsNull(composite.FilterUDP);
+        Assert.IsNull(composite.FilterLoopback);
+        Assert.IsNull(composite.FilterIntranet);
         Assert.IsTrue(composite.IsTemporary);
+
+        // Explicit group options template is preserved across MergeFrom
+        var customOptions = new Redirector
+        {
+            FilterICMP = true,
+            ICMPDelay = 25,
+            FilterLoopback = true,
+            FilterIntranet = false
+        };
+        var customComposite = CompositeMode.FromModes(new[] { modeA, modeB }, "Custom Group", isTemp: false, optionsTemplate: customOptions);
+        customComposite.MergeFrom(new[] { modeA, modeB });
+        Assert.IsTrue(customComposite.FilterICMP);
+        Assert.AreEqual(25, customComposite.ICMPDelay);
+        Assert.IsTrue(customComposite.FilterLoopback);
+        Assert.IsFalse(customComposite.FilterIntranet);
+        Assert.IsNull(customComposite.FilterTCP);
     }
 
     [TestMethod]
@@ -708,13 +726,20 @@ public class CompositeModeTests
             Remark = new() { { "en", "B" } },
             Handle = new() { "b.exe" }
         };
-        var tempComp = CompositeMode.FromModes(new[] { m1, m2 }, "A + B", isTemp: true);
+        var tempComp = CompositeMode.FromModes(
+            new[] { m1, m2 },
+            "A + B",
+            isTemp: true,
+            optionsTemplate: new Redirector { FilterLoopback = true, FilterIntranet = false });
         var server = new Netch.Servers.Socks5Server { Remark = "Default", Hostname = "127.0.0.1", Port = 1080 };
         var profile = new Netch.Models.Profile(server, tempComp, "asd", 0);
 
         Assert.IsNotNull(profile.TemporaryMode);
         Assert.AreEqual("A + B", profile.TemporaryMode!.Remark);
         Assert.AreEqual(2, profile.TemporaryMode.SubModes.Count);
+        Assert.IsNotNull(profile.TemporaryMode.Options);
+        Assert.IsTrue(profile.TemporaryMode.Options!.FilterLoopback);
+        Assert.IsFalse(profile.TemporaryMode.Options.FilterIntranet);
 
         var setting = new Netch.Models.Setting
         {
@@ -727,9 +752,59 @@ public class CompositeModeTests
 
         Assert.IsNotNull(deserialized.TemporaryMode);
         Assert.AreEqual("A + B", deserialized.TemporaryMode!.Remark);
+        Assert.IsTrue(CompositeMode.TryRestoreTemporary(deserialized.TemporaryMode, new Mode[] { m1, m2 }, out var restored, out _));
+        Assert.IsTrue(restored!.FilterLoopback);
+        Assert.IsFalse(restored.FilterIntranet);
         Assert.AreEqual(1, deserialized.Profiles.Count);
         Assert.IsNotNull(deserialized.Profiles[0].TemporaryMode);
         Assert.AreEqual(2, deserialized.Profiles[0].TemporaryMode!.SubModes.Count);
+    }
+
+    [TestMethod]
+    public void SettingForm_And_ModeGroupSettingsForm_RenderWithLoopbackAndLan()
+    {
+        var tcs = new TaskCompletionSource();
+        var thread = new Thread(() =>
+        {
+            try
+            {
+                using var settingForm = new Netch.Forms.SettingForm();
+                var settingChecks = GetAllControls<CheckBox>(settingForm).ToList();
+                Assert.IsTrue(settingChecks.Any(c => c.Name == "FilterLoopbackCheckBox"));
+                Assert.IsTrue(settingChecks.Any(c => c.Name == "FilterIntranetCheckBox"));
+
+                using var processForm = new Netch.Forms.ModeForms.ProcessForm();
+                var processSyncChecks = GetAllControls<Netch.Forms.SyncGlobalCheckBox>(processForm).ToList();
+                Assert.IsTrue(processSyncChecks.Any(c => c.Name == "HandleLoopbackCheckBox"));
+                Assert.IsTrue(processSyncChecks.Any(c => c.Name == "HandleLANCheckBox"));
+
+                var opts = new Redirector { FilterICMP = true, FilterLoopback = true };
+                var prevLang = i18N.LangCode;
+                try
+                {
+                    i18N.Load("zh-CN");
+                    using var groupSettingsForm = new Netch.Forms.ModeForms.ModeGroupSettingsForm(opts);
+                    var groupChecks = GetAllControls<Netch.Forms.SyncGlobalCheckBox>(groupSettingsForm).ToList();
+                    Assert.AreEqual(9, groupChecks.Count);
+                    Assert.IsTrue(groupChecks.Any(c => c.Text == "处理 DNS（DNS 劫持）"));
+                    Assert.IsTrue(groupChecks.Any(c => c.Text == "经过代理处理 DNS"));
+                    Assert.IsTrue(groupChecks.Any(c => c.Text == "处理被处理进程 DNS"));
+                }
+                finally
+                {
+                    i18N.Load(prevLang);
+                }
+
+                tcs.SetResult();
+            }
+            catch (Exception ex)
+            {
+                tcs.SetException(ex);
+            }
+        });
+        thread.SetApartmentState(ApartmentState.STA);
+        thread.Start();
+        tcs.Task.GetAwaiter().GetResult();
     }
 
     [TestMethod]

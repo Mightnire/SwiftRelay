@@ -64,6 +64,8 @@ namespace Netch.Forms
             this.ICMPDelayLabel = new System.Windows.Forms.Label();
             this.ICMPDelayTextBox = new System.Windows.Forms.TextBox();
             this.ChildProcessHandleCheckBox = new System.Windows.Forms.CheckBox();
+            this.FilterLoopbackCheckBox = new System.Windows.Forms.CheckBox();
+            this.FilterIntranetCheckBox = new System.Windows.Forms.CheckBox();
             this.DNSGroupBox = new System.Windows.Forms.GroupBox();
             this.FilterDNSCheckBox = new System.Windows.Forms.CheckBox();
             this.DNSHijackLabel = new System.Windows.Forms.Label();
@@ -472,7 +474,9 @@ namespace Netch.Forms
             tfTable.Controls.Add(this.FilterTCPCheckBox, 0, 0);
             tfTable.Controls.Add(this.ChildProcessHandleCheckBox, 1, 0);
             tfTable.Controls.Add(this.FilterUDPCheckBox, 0, 1);
+            tfTable.Controls.Add(this.FilterLoopbackCheckBox, 1, 1);
             tfTable.Controls.Add(this.FilterICMPCheckBox, 0, 2);
+            tfTable.Controls.Add(this.FilterIntranetCheckBox, 1, 2);
             var icmpDelayPanel = new System.Windows.Forms.FlowLayoutPanel();
             icmpDelayPanel.AutoSize = true;
             icmpDelayPanel.AutoSizeMode = System.Windows.Forms.AutoSizeMode.GrowAndShrink;
@@ -547,6 +551,26 @@ namespace Netch.Forms
             this.ChildProcessHandleCheckBox.TabIndex = 5;
             this.ChildProcessHandleCheckBox.Text = "Handle child process";
             this.ChildProcessHandleCheckBox.UseVisualStyleBackColor = true;
+            // 
+            // FilterLoopbackCheckBox
+            // 
+            this.FilterLoopbackCheckBox.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.FilterLoopbackCheckBox.AutoSize = true;
+            this.FilterLoopbackCheckBox.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.FilterLoopbackCheckBox.Name = "FilterLoopbackCheckBox";
+            this.FilterLoopbackCheckBox.TabIndex = 6;
+            this.FilterLoopbackCheckBox.Text = "Handle local loopback";
+            this.FilterLoopbackCheckBox.UseVisualStyleBackColor = true;
+            // 
+            // FilterIntranetCheckBox
+            // 
+            this.FilterIntranetCheckBox.Anchor = System.Windows.Forms.AnchorStyles.Left;
+            this.FilterIntranetCheckBox.AutoSize = true;
+            this.FilterIntranetCheckBox.Margin = new System.Windows.Forms.Padding(3, 4, 3, 4);
+            this.FilterIntranetCheckBox.Name = "FilterIntranetCheckBox";
+            this.FilterIntranetCheckBox.TabIndex = 7;
+            this.FilterIntranetCheckBox.Text = "Handle LAN";
+            this.FilterIntranetCheckBox.UseVisualStyleBackColor = true;
             // 
             // DNSGroupBox
             // 
@@ -1140,6 +1164,8 @@ namespace Netch.Forms
         private System.Windows.Forms.Label ICMPDelayLabel;
         private System.Windows.Forms.TextBox ICMPDelayTextBox;
         private System.Windows.Forms.CheckBox ChildProcessHandleCheckBox;
+        private System.Windows.Forms.CheckBox FilterLoopbackCheckBox;
+        private System.Windows.Forms.CheckBox FilterIntranetCheckBox;
         private System.Windows.Forms.GroupBox DNSGroupBox;
         private System.Windows.Forms.CheckBox FilterDNSCheckBox;
         private System.Windows.Forms.Label DNSHijackLabel;

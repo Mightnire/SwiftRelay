@@ -90,6 +90,10 @@ public partial class SettingForm : BindingForm
 
         BindCheckBox(ChildProcessHandleCheckBox, s => Global.Settings.Redirector.FilterParent = s, Global.Settings.Redirector.FilterParent);
 
+        BindCheckBox(FilterLoopbackCheckBox, b => Global.Settings.Redirector.FilterLoopback = b, Global.Settings.Redirector.FilterLoopback);
+
+        BindCheckBox(FilterIntranetCheckBox, b => Global.Settings.Redirector.FilterIntranet = b, Global.Settings.Redirector.FilterIntranet);
+
         BindCheckBox(DNSProxyCheckBox, b => Global.Settings.Redirector.DNSProxy = b, Global.Settings.Redirector.DNSProxy);
 
         BindCheckBox(HandleProcDNSCheckBox, b => Global.Settings.Redirector.HandleOnlyDNS = b, Global.Settings.Redirector.HandleOnlyDNS);

@@ -35,8 +35,8 @@ public class NFController : IModeController
 
         CheckDriver();
 
-        Dial(NameList.AIO_FILTERLOOPBACK, _mode.FilterLoopback);
-        Dial(NameList.AIO_FILTERINTRANET, _mode.FilterIntranet);
+        Dial(NameList.AIO_FILTERLOOPBACK, _mode.FilterLoopback ?? _rdrConfig.FilterLoopback);
+        Dial(NameList.AIO_FILTERINTRANET, _mode.FilterIntranet ?? _rdrConfig.FilterIntranet);
         Dial(NameList.AIO_FILTERPARENT, _mode.FilterParent ?? _rdrConfig.FilterParent);
         Dial(NameList.AIO_FILTERICMP, _mode.FilterICMP ?? _rdrConfig.FilterICMP);
         if (_mode.FilterICMP ?? _rdrConfig.FilterICMP)

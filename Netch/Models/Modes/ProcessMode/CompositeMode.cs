@@ -19,7 +19,7 @@ public class CompositeMode : Redirector
         return $"[1·{TypeText}] {i18NRemark}{tempSuffix}";
     }
 
-    public static CompositeMode FromModes(IEnumerable<Redirector> modes, string remark, bool isTemp = false)
+    public static CompositeMode FromModes(IEnumerable<Redirector> modes, string remark, bool isTemp = false, Redirector? optionsTemplate = null)
     {
         var composite = new CompositeMode
         {
@@ -38,8 +38,26 @@ public class CompositeMode : Redirector
             }
         }
 
+        if (optionsTemplate != null)
+            CopyOptions(optionsTemplate, composite);
+
         composite.MergeFrom(modeList);
         return composite;
+    }
+
+    public static void CopyOptions(Redirector source, Redirector target)
+    {
+        target.FilterTCP = source.FilterTCP;
+        target.FilterUDP = source.FilterUDP;
+        target.FilterICMP = source.FilterICMP;
+        target.ICMPDelay = source.ICMPDelay;
+        target.FilterDNS = source.FilterDNS;
+        target.DNSHost = source.DNSHost;
+        target.DNSProxy = source.DNSProxy;
+        target.HandleOnlyDNS = source.HandleOnlyDNS;
+        target.FilterParent = source.FilterParent;
+        target.FilterLoopback = source.FilterLoopback;
+        target.FilterIntranet = source.FilterIntranet;
     }
 
     public void MergeFrom(IEnumerable<Redirector> modes)
@@ -67,20 +85,6 @@ public class CompositeMode : Redirector
                     Bypass.Add(b);
             }
         }
-
-        // Merge options
-        FilterTCP = modeList.Any(m => m.FilterTCP == true) ? true : (modeList.All(m => m.FilterTCP == false) ? false : null);
-        FilterUDP = modeList.Any(m => m.FilterUDP == true) ? true : (modeList.All(m => m.FilterUDP == false) ? false : null);
-        FilterICMP = modeList.Any(m => m.FilterICMP == true) ? true : (modeList.All(m => m.FilterICMP == false) ? false : null);
-        FilterDNS = modeList.Any(m => m.FilterDNS == true) ? true : (modeList.All(m => m.FilterDNS == false) ? false : null);
-        FilterParent = modeList.Any(m => m.FilterParent == true) ? true : (modeList.All(m => m.FilterParent == false) ? false : null);
-        DNSProxy = modeList.Any(m => m.DNSProxy == true) ? true : (modeList.All(m => m.DNSProxy == false) ? false : null);
-        HandleOnlyDNS = modeList.Any(m => m.HandleOnlyDNS == true) ? true : (modeList.All(m => m.HandleOnlyDNS == false) ? false : null);
-        FilterLoopback = modeList.Any(m => m.FilterLoopback);
-        FilterIntranet = modeList.All(m => m.FilterIntranet);
-
-        ICMPDelay = modeList.FirstOrDefault(m => m.ICMPDelay.HasValue)?.ICMPDelay;
-        DNSHost = modeList.FirstOrDefault(m => !string.IsNullOrEmpty(m.DNSHost))?.DNSHost;
     }
 
     public void ResolveAndMerge()
@@ -154,6 +158,7 @@ public class CompositeMode : Redirector
             : data.Remark;
 
         restored = FromModes(resolvedModes, remark, isTemp: true);
+        data.Options?.ApplyTo(restored);
         return true;
     }
 
@@ -184,4 +189,81 @@ public class TemporaryModeData
     public string Remark { get; set; } = string.Empty;
 
     public List<string> SubModes { get; set; } = new();
+
+    public RedirectorOptions? Options { get; set; }
+}
+
+public class RedirectorOptions
+{
+    public bool? FilterTCP { get; set; }
+
+    public bool? FilterUDP { get; set; }
+
+    public bool? FilterICMP { get; set; }
+
+    public int? ICMPDelay { get; set; }
+
+    public bool? FilterDNS { get; set; }
+
+    public string? DNSHost { get; set; }
+
+    public bool? DNSProxy { get; set; }
+
+    public bool? HandleOnlyDNS { get; set; }
+
+    public bool? FilterParent { get; set; }
+
+    public bool? FilterLoopback { get; set; }
+
+    public bool? FilterIntranet { get; set; }
+
+    public static RedirectorOptions? FromMode(Redirector mode)
+    {
+        var opts = new RedirectorOptions
+        {
+            FilterTCP = mode.FilterTCP,
+            FilterUDP = mode.FilterUDP,
+            FilterICMP = mode.FilterICMP,
+            ICMPDelay = mode.ICMPDelay,
+            FilterDNS = mode.FilterDNS,
+            DNSHost = mode.DNSHost,
+            DNSProxy = mode.DNSProxy,
+            HandleOnlyDNS = mode.HandleOnlyDNS,
+            FilterParent = mode.FilterParent,
+            FilterLoopback = mode.FilterLoopback,
+            FilterIntranet = mode.FilterIntranet
+        };
+
+        return opts.HasAnyOverride() ? opts : null;
+    }
+
+    public bool HasAnyOverride()
+    {
+        return FilterTCP != null ||
+               FilterUDP != null ||
+               FilterICMP != null ||
+               ICMPDelay != null ||
+               FilterDNS != null ||
+               !string.IsNullOrEmpty(DNSHost) ||
+               DNSProxy != null ||
+               HandleOnlyDNS != null ||
+               FilterParent != null ||
+               FilterLoopback != null ||
+               FilterIntranet != null;
+    }
+
+    public void ApplyTo(Redirector target)
+    {
+        target.FilterTCP = FilterTCP;
+        target.FilterUDP = FilterUDP;
+        target.FilterICMP = FilterICMP;
+        target.ICMPDelay = ICMPDelay;
+        target.FilterDNS = FilterDNS;
+        target.DNSHost = DNSHost;
+        target.DNSProxy = DNSProxy;
+        target.HandleOnlyDNS = HandleOnlyDNS;
+        target.FilterParent = FilterParent;
+        target.FilterLoopback = FilterLoopback;
+        target.FilterIntranet = FilterIntranet;
+    }
 }
