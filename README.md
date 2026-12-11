@@ -20,6 +20,12 @@
 # SwiftRelay
 专为 Windows 设计的轻量级纯 Socks 游戏进程分流与网络路由工具
 
+> 本质上就是一个去除了所有翻墙协议的 Netch，进程组功能也只是为了同时加速多个程序（Antigravity + OpenCode + Gemini）实现的
+>
+> 由于低价订阅的 Jio Google One Pro 会员到期，本程序也失去了维护者（或者说是 Agent），在彻底不能用之前是不会更新的……
+> 
+> 个人建议去使用原 Netch 的 fork 版本，有几个版本还是不错的
+
 [![](https://img.shields.io/github/v/release/Mightnire/SwiftRelay?style=flat-square)](https://github.com/Mightnire/SwiftRelay/releases)
 [![](https://img.shields.io/github/license/Mightnire/SwiftRelay?style=flat-square)](LICENSE)
 
